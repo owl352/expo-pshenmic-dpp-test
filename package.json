@@ -4,17 +4,22 @@
   "main": "index.ts",
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web"
   },
   "dependencies": {
+    "babel-preset-expo": "^54.0.6",
     "expo": "~54.0.22",
+    "expo-build-properties": "~1.0.9",
     "expo-status-bar": "~3.0.8",
+    "pshenmic-dpp-napi": "github:owl352/pshenmic-dpp-napi#56593c7c6e31827e9f8abcc465e3a49d228af8b5",
     "react": "19.1.0",
-    "react-native": "0.81.5"
+    "react-native": "0.81.4",
+    "react-native-node-api": "0.6.2"
   },
   "devDependencies": {
+    "@babel/core": "^7.25.2",
     "@types/react": "~19.1.0",
     "typescript": "~5.9.2"
   },
