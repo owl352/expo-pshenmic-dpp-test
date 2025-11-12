@@ -1,15 +1,9 @@
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
-import {IdentifierWASM, DynamicValue} from "pshenmic-dpp-napi";
-
+import {IdentifierWASM} from "pshenmic-dpp/react-native";
 
 export default function App() {
-  const dynValue: DynamicValue = {
-    type: 'Text',
-    field0: 'GWRSAVFMjXx8HpQFaNJMqBV7MBgMK4br5UESsB4S31Ec'
-  }
-
-  const id = new IdentifierWASM(dynValue)
+  const id = new IdentifierWASM('GWRSAVFMjXx8HpQFaNJMqBV7MBgMK4br5UESsB4S31Ec')
 
   return (
     <View style={styles.container}>
