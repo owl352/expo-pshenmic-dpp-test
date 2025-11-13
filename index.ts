@@ -13,8 +13,7 @@ polyfillGlobal("TextDecoderStream", () => TextDecoderStream);
 polyfillGlobal(
   "fetch",
   () =>
-    (...args: any[]) =>
-      fetch(args[0], { ...args[1], reactNative: { __nativeResponseType: 'base64' } })
+    (...args: any[]) => fetch(args[0], { ...args[1], reactNative: { __nativeResponseType: 'base64' } })
 );
 polyfillGlobal("Headers", () => Headers);
 polyfillGlobal("Request", () => Request);
