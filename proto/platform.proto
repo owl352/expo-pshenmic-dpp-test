@@ -1,0 +1,940 @@
+syntax = "proto3";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/struct.proto";
+
+package org.dash.platform.dapi.v0;
+
+import "google/protobuf/timestamp.proto";
+
+service Platform {
+  rpc broadcastStateTransition(BroadcastStateTransitionRequest)
+      returns (BroadcastStateTransitionResponse);
+  rpc getIdentity(GetIdentityRequest) returns (GetIdentityResponse);
+  rpc getIdentityKeys(GetIdentityKeysRequest) returns (GetIdentityKeysResponse);
+  rpc getIdentitiesContractKeys(GetIdentitiesContractKeysRequest)
+      returns (GetIdentitiesContractKeysResponse);
+  rpc getIdentityNonce(GetIdentityNonceRequest)
+      returns (GetIdentityNonceResponse);
+  rpc getIdentityContractNonce(GetIdentityContractNonceRequest)
+      returns (GetIdentityContractNonceResponse);
+  rpc getIdentityBalance(GetIdentityBalanceRequest)
+      returns (GetIdentityBalanceResponse);
+  rpc getIdentitiesBalances(GetIdentitiesBalancesRequest)
+      returns (GetIdentitiesBalancesResponse);
+  rpc getIdentityBalanceAndRevision(GetIdentityBalanceAndRevisionRequest)
+      returns (GetIdentityBalanceAndRevisionResponse);
+  rpc getDataContract(GetDataContractRequest) returns (GetDataContractResponse);
+  rpc getDocuments(GetDocumentsRequest) returns (GetDocumentsResponse);
+  rpc getIdentityByPublicKeyHash(GetIdentityByPublicKeyHashRequest)
+      returns (GetIdentityByPublicKeyHashResponse);
+  rpc getIdentityByNonUniquePublicKeyHash(GetIdentityByNonUniquePublicKeyHashRequest)
+      returns (GetIdentityByNonUniquePublicKeyHashResponse);
+  rpc getEpochsInfo(GetEpochsInfoRequest) returns (GetEpochsInfoResponse);
+  rpc getContestedResources(GetContestedResourcesRequest)
+      returns (GetContestedResourcesResponse);
+  rpc getContestedResourceVoteState(GetContestedResourceVoteStateRequest)
+      returns (GetContestedResourceVoteStateResponse);
+  rpc getTotalCreditsInPlatform(GetTotalCreditsInPlatformRequest)
+      returns (GetTotalCreditsInPlatformResponse);
+  rpc getStatus(GetStatusRequest) returns (GetStatusResponse);
+  rpc getIdentityTokenBalances(GetIdentityTokenBalancesRequest)
+      returns (GetIdentityTokenBalancesResponse);
+  rpc getIdentitiesTokenBalances(GetIdentitiesTokenBalancesRequest)
+      returns (GetIdentitiesTokenBalancesResponse);
+  rpc getTokenContractInfo(GetTokenContractInfoRequest)
+      returns (GetTokenContractInfoResponse);
+  rpc getTokenDirectPurchasePrices(GetTokenDirectPurchasePricesRequest)
+      returns (GetTokenDirectPurchasePricesResponse);
+  rpc getTokenTotalSupply(GetTokenTotalSupplyRequest)
+      returns (GetTokenTotalSupplyResponse);
+}
+
+// Proof message includes cryptographic proofs for validating responses
+message Proof {
+  bytes grovedb_proof = 1; // GroveDB proof for the data
+  bytes quorum_hash = 2;   // Hash of the quorum validating the data
+  bytes signature = 3;     // Signature proving data authenticity
+  uint32 round = 4;        // Consensus round number
+  bytes block_id_hash = 5; // Hash of the block ID
+  uint32 quorum_type = 6;  // Type of the quorum
+}
+
+// ResponseMetadata provides metadata about the blockchain state at the time of
+// response
+message ResponseMetadata {
+  uint64 height = 1 [ jstype = JS_STRING ]; // Current blockchain height
+  uint32 core_chain_locked_height = 2; // Latest known core height in consensus
+  uint32 epoch = 3;                    // Current epoch number
+  uint64 time_ms = 4 [ jstype = JS_STRING ]; // Timestamp in milliseconds
+  uint32 protocol_version = 5;               // Protocol version
+  string chain_id = 6;                       // Identifier of the blockchain
+}
+
+message StateTransitionBroadcastError {
+  uint32 code = 1;
+  string message = 2;
+  bytes data = 3;
+}
+
+enum KeyPurpose {
+  AUTHENTICATION = 0;
+  ENCRYPTION = 1;
+  DECRYPTION = 2;
+  TRANSFER = 3;
+  VOTING = 5;
+}
+
+message BroadcastStateTransitionRequest { bytes state_transition = 1; }
+
+message BroadcastStateTransitionResponse {}
+
+message GetIdentityRequest {
+
+  message GetIdentityRequestV0 {
+    bytes id = 1;   // The ID of the identity being requested
+    bool prove = 2; // Flag to request a proof as the response
+  }
+
+  oneof version { GetIdentityRequestV0 v0 = 1; }
+}
+
+message GetIdentityNonceRequest {
+
+  message GetIdentityNonceRequestV0 {
+    bytes identity_id = 1;
+    bool prove = 2;
+  }
+
+  oneof version { GetIdentityNonceRequestV0 v0 = 1; }
+}
+
+message GetIdentityContractNonceRequest {
+
+  message GetIdentityContractNonceRequestV0 {
+    bytes identity_id = 1;
+    bytes contract_id = 2;
+    bool prove = 3;
+  }
+
+  oneof version { GetIdentityContractNonceRequestV0 v0 = 1; }
+}
+
+message GetIdentityBalanceRequest {
+
+  message GetIdentityBalanceRequestV0 {
+    bytes id = 1;   // ID of the identity whose balance is requested
+    bool prove = 2; // Flag to request a proof as the response
+  }
+
+  oneof version { GetIdentityBalanceRequestV0 v0 = 1; }
+}
+
+message GetIdentityBalanceAndRevisionRequest {
+
+  message GetIdentityBalanceAndRevisionRequestV0 {
+    bytes id = 1;   // ID of the identity for balance and revision
+    bool prove = 2; // Flag to request a proof as the response
+  }
+
+  oneof version { GetIdentityBalanceAndRevisionRequestV0 v0 = 1; }
+}
+
+message GetIdentityResponse {
+
+  message GetIdentityResponseV0 {
+    oneof result {
+      bytes identity = 1; // The requested identity data
+      Proof proof = 2;    // Proof of the identity data, if requested
+    }
+    ResponseMetadata metadata = 3; // Metadata about the blockchain state
+  }
+
+  oneof version { GetIdentityResponseV0 v0 = 1; }
+}
+
+message GetIdentityNonceResponse {
+
+  message GetIdentityNonceResponseV0 {
+    oneof result {
+      uint64 identity_nonce = 1 [ jstype = JS_STRING ];
+      Proof proof = 2;
+    }
+    ResponseMetadata metadata = 3;
+  }
+
+  oneof version { GetIdentityNonceResponseV0 v0 = 1; }
+}
+
+message GetIdentityContractNonceResponse {
+
+  message GetIdentityContractNonceResponseV0 {
+    oneof result {
+      uint64 identity_contract_nonce = 1 [ jstype = JS_STRING ];
+      Proof proof = 2;
+    }
+    ResponseMetadata metadata = 3;
+  }
+
+  oneof version { GetIdentityContractNonceResponseV0 v0 = 1; }
+}
+
+message GetIdentityBalanceResponse {
+
+  message GetIdentityBalanceResponseV0 {
+    oneof result {
+      uint64 balance = 1
+          [ jstype = JS_STRING ]; // The balance of the requested identity
+      Proof proof = 2;            // Proof of the balance, if requested
+    }
+    ResponseMetadata metadata = 3; // Metadata about the blockchain state
+  }
+
+  oneof version { GetIdentityBalanceResponseV0 v0 = 1; }
+}
+
+message GetIdentityBalanceAndRevisionResponse {
+
+  message GetIdentityBalanceAndRevisionResponseV0 {
+    message BalanceAndRevision {
+      uint64 balance = 1 [ jstype = JS_STRING ]; // Balance of the identity
+      uint64 revision = 2
+          [ jstype = JS_STRING ]; // Revision number of the identity
+    }
+
+    oneof result {
+      BalanceAndRevision balance_and_revision =
+          1;           // The balance and revision data
+      Proof proof = 2; // Proof of the data, if requested
+    }
+    ResponseMetadata metadata = 3; // Metadata about the blockchain state
+  }
+
+  oneof version { GetIdentityBalanceAndRevisionResponseV0 v0 = 1; }
+}
+
+message KeyRequestType {
+  oneof request {
+    AllKeys all_keys = 1;           // Request for all keys
+    SpecificKeys specific_keys = 2; // Request for specific keys by their IDs
+    SearchKey search_key = 3; // Request for keys based on a search criteria
+  }
+}
+
+// AllKeys is an empty message used to signify a request for all keys
+message AllKeys {}
+
+// SpecificKeys is used to request specific keys by their IDs
+message SpecificKeys {
+  repeated uint32 key_ids = 1; // List of key IDs
+}
+
+// SearchKey represents a request to search for keys based on specific criteria
+message SearchKey {
+  map<uint32, SecurityLevelMap> purpose_map =
+      1; // Map of purposes to their security level maps
+}
+
+// SecurityLevelMap maps security levels to a request type for key retrieval
+message SecurityLevelMap {
+  enum KeyKindRequestType {
+    CURRENT_KEY_OF_KIND_REQUEST =
+        0; // Request the current key of a particular kind
+    ALL_KEYS_OF_KIND_REQUEST = 1; // Request all keys of a particular kind
+  }
+  map<uint32, KeyKindRequestType> security_level_map =
+      1; // Maps security levels to key request types
+}
+
+message GetIdentityKeysRequest {
+
+  message GetIdentityKeysRequestV0 {
+    bytes identity_id = 1; // ID of the identity for key retrieval
+    KeyRequestType request_type =
+        2; // Type of key request: all, specific, or search
+    google.protobuf.UInt32Value limit =
+        3; // Limit on the number of keys to be returned
+    google.protobuf.UInt32Value offset =
+        4;          // Offset for pagination through the keys
+    bool prove = 5; // Flag to request a proof as the response
+  }
+
+  oneof version { GetIdentityKeysRequestV0 v0 = 1; }
+}
+
+message GetIdentityKeysResponse {
+
+  message GetIdentityKeysResponseV0 {
+    message Keys {
+      repeated bytes keys_bytes = 1;
+    } // Collection of keys as byte sequences
+
+    oneof result {
+      Keys keys = 1;   // The actual key data
+      Proof proof = 2; // Proof of the keys data, if requested
+    }
+    ResponseMetadata metadata = 3; // Metadata about the blockchain state
+  }
+  oneof version { GetIdentityKeysResponseV0 v0 = 1; }
+}
+
+message GetIdentitiesContractKeysRequest {
+  message GetIdentitiesContractKeysRequestV0 {
+    repeated bytes identities_ids = 1;
+    bytes contract_id = 2;
+    optional string document_type_name = 3;
+    repeated KeyPurpose purposes = 4;
+    bool prove = 5;
+  }
+
+  oneof version { GetIdentitiesContractKeysRequestV0 v0 = 1; }
+}
+
+message GetIdentitiesContractKeysResponse {
+  message GetIdentitiesContractKeysResponseV0 {
+    message PurposeKeys {
+      KeyPurpose purpose = 1;
+      repeated bytes keys_bytes = 2;
+    }
+
+    message IdentityKeys {
+      bytes identity_id = 1;
+      repeated PurposeKeys keys = 2;
+    }
+
+    message IdentitiesKeys { repeated IdentityKeys entries = 1; };
+
+    oneof result {
+      IdentitiesKeys identities_keys = 1;
+      Proof proof = 2;
+    }
+    ResponseMetadata metadata = 3;
+  }
+
+  oneof version { GetIdentitiesContractKeysResponseV0 v0 = 1; }
+}
+
+message GetIdentitiesBalancesRequest {
+  message GetIdentitiesBalancesRequestV0 {
+    repeated bytes ids = 1;
+    bool prove = 2;
+  }
+
+  oneof version { GetIdentitiesBalancesRequestV0 v0 = 1; }
+}
+
+message GetIdentitiesBalancesResponse {
+  message GetIdentitiesBalancesResponseV0 {
+    message IdentityBalance {
+      bytes identity_id = 1;
+      optional uint64 balance = 2 [ jstype = JS_STRING ];
+    }
+
+    message IdentitiesBalances { repeated IdentityBalance entries = 1; };
+
+    oneof result {
+      IdentitiesBalances identities_balances = 1;
+      Proof proof = 2;
+    }
+    ResponseMetadata metadata = 3;
+  }
+
+  oneof version { GetIdentitiesBalancesResponseV0 v0 = 1; }
+}
+
+message GetDataContractRequest {
+  message GetDataContractRequestV0 {
+    bytes id = 1;   // The ID of the data contract being requested
+    bool prove = 2; // Flag to request a proof as the response
+  }
+  oneof version { GetDataContractRequestV0 v0 = 1; }
+}
+
+message GetDataContractResponse {
+  message GetDataContractResponseV0 {
+    oneof result {
+      bytes data_contract = 1; // The actual data contract in binary form
+      Proof proof = 2; // Cryptographic proof of the data contract, if requested
+    }
+    ResponseMetadata metadata = 3; // Metadata about the blockchain state
+  }
+  oneof version { GetDataContractResponseV0 v0 = 1; }
+}
+
+message GetDocumentsRequest {
+  message GetDocumentsRequestV0 {
+    bytes data_contract_id =
+        1; // The ID of the data contract containing the documents
+    string document_type = 2; // The type of document being requested
+    bytes where = 3;          // Conditions to be met by the requested documents
+    bytes order_by = 4;       // Ordering criteria for the documents
+    uint32 limit = 5;         // Maximum number of documents to return
+
+    // Specifies the starting point for the document retrieval
+    oneof start {
+      bytes start_after = 6; // Start retrieval after this document
+      bytes start_at = 7;    // Start retrieval at this document
+    }
+    bool prove = 8; // Flag to request a proof as the response
+  }
+  oneof version { GetDocumentsRequestV0 v0 = 1; }
+}
+
+message GetDocumentsResponse {
+  message GetDocumentsResponseV0 {
+    // Represents a collection of documents
+    message Documents {
+      repeated bytes documents = 1; // The actual documents in binary form
+    }
+
+    oneof result {
+      Documents documents = 1; // The actual documents requested
+      Proof proof = 2; // Cryptographic proof of the documents, if requested
+    }
+    ResponseMetadata metadata = 3; // Metadata about the blockchain state
+  }
+  oneof version { GetDocumentsResponseV0 v0 = 1; }
+}
+
+message GetIdentityByPublicKeyHashRequest {
+  message GetIdentityByPublicKeyHashRequestV0 {
+    bytes public_key_hash =
+        1;          // The public key hash of the identity being requested
+    bool prove = 2; // Flag to request a proof as the response
+  }
+  oneof version { GetIdentityByPublicKeyHashRequestV0 v0 = 1; }
+}
+
+message GetIdentityByPublicKeyHashResponse {
+  message GetIdentityByPublicKeyHashResponseV0 {
+    oneof result {
+      bytes identity = 1; // The actual identity data corresponding to the
+                          // requested public key hash
+      Proof proof =
+          2; // Cryptographic proof for the identity data, if requested
+    }
+
+    ResponseMetadata metadata = 3; // Metadata about the blockchain state
+  }
+  oneof version { GetIdentityByPublicKeyHashResponseV0 v0 = 1; }
+}
+
+message GetIdentityByNonUniquePublicKeyHashRequest {
+  message GetIdentityByNonUniquePublicKeyHashRequestV0 {
+    bytes public_key_hash = 1;
+    optional bytes start_after = 2; // Give one result after a previous result
+    bool prove = 3;
+  }
+  oneof version { GetIdentityByNonUniquePublicKeyHashRequestV0 v0 = 1; }
+}
+
+message GetIdentityByNonUniquePublicKeyHashResponse {
+  message GetIdentityByNonUniquePublicKeyHashResponseV0 {
+    message IdentityResponse {
+      optional bytes identity = 1;
+    }
+
+    message IdentityProvedResponse {
+      Proof grovedb_identity_public_key_hash_proof = 1;
+      optional bytes identity_proof_bytes = 2; // A hack, we return 2 proofs
+    }
+    oneof result {
+      IdentityResponse identity = 1;
+      IdentityProvedResponse proof = 2;
+    }
+
+    ResponseMetadata metadata = 3;  // Metadata about the blockchain state
+  }
+  oneof version { GetIdentityByNonUniquePublicKeyHashResponseV0 v0 = 1; }
+}
+
+message GetEpochsInfoRequest {
+  message GetEpochsInfoRequestV0 {
+    google.protobuf.UInt32Value start_epoch =
+        1;            // The starting epoch for the request
+    uint32 count = 2; // The number of epochs to retrieve information for
+    bool ascending =
+        3; // Flag indicating if the epochs should be listed in ascending order
+    bool prove = 4; // Flag to request a proof as the response
+  }
+
+  oneof version { GetEpochsInfoRequestV0 v0 = 1; }
+}
+
+message GetEpochsInfoResponse {
+  message GetEpochsInfoResponseV0 {
+    // EpochInfos holds a collection of epoch information entries
+    message EpochInfos {
+      repeated EpochInfo epoch_infos =
+          1; // List of information for each requested epoch
+    }
+
+    // EpochInfo represents information about a single epoch
+    message EpochInfo {
+      uint32 number = 1; // The number of the epoch
+      uint64 first_block_height = 2
+          [ jstype = JS_STRING ]; // The height of the first block in this epoch
+      uint32 first_core_block_height =
+          3; // The height of the first Core block in this epoch
+      uint64 start_time = 4
+          [ jstype = JS_STRING ]; // The start time of the epoch
+      double fee_multiplier = 5;  // The fee multiplier applicable in this epoch
+      uint32 protocol_version = 6;
+    }
+
+    oneof result {
+      EpochInfos epochs =
+          1; // The actual information about the requested epochs
+      Proof proof =
+          2; // Cryptographic proof of the epoch information, if requested
+    }
+    ResponseMetadata metadata = 3; // Metadata about the blockchain state
+  }
+
+  oneof version { GetEpochsInfoResponseV0 v0 = 1; }
+}
+
+message GetContestedResourcesRequest {
+  message GetContestedResourcesRequestV0 {
+    message StartAtValueInfo {
+      bytes start_value = 1;
+      bool start_value_included = 2;
+    }
+
+    bytes contract_id = 1;
+    string document_type_name = 2;
+    string index_name = 3;
+    repeated bytes start_index_values = 4;
+    repeated bytes end_index_values = 5;
+    optional StartAtValueInfo start_at_value_info = 6;
+    optional uint32 count = 7;
+    bool order_ascending = 8;
+    bool prove = 9;
+  }
+
+  oneof version { GetContestedResourcesRequestV0 v0 = 1; }
+}
+
+message GetContestedResourcesResponse {
+  message GetContestedResourcesResponseV0 {
+    message ContestedResourceValues {
+      repeated bytes contested_resource_values = 1;
+    }
+
+    oneof result {
+      ContestedResourceValues contested_resource_values = 1;
+      Proof proof = 2;
+    }
+    ResponseMetadata metadata = 3;
+  }
+
+  oneof version { GetContestedResourcesResponseV0 v0 = 1; }
+}
+
+// What's the state of a contested resource vote? (ie who is winning?)
+message GetContestedResourceVoteStateRequest {
+  message GetContestedResourceVoteStateRequestV0 {
+    message StartAtIdentifierInfo {
+      bytes start_identifier = 1;
+      bool start_identifier_included = 2;
+    }
+    enum ResultType {
+      DOCUMENTS = 0;
+      VOTE_TALLY = 1;
+      DOCUMENTS_AND_VOTE_TALLY = 2;
+    }
+
+    bytes contract_id = 1;
+    string document_type_name = 2;
+    string index_name = 3;
+    repeated bytes index_values = 4;
+    ResultType result_type = 5;
+    bool allow_include_locked_and_abstaining_vote_tally = 6;
+    optional StartAtIdentifierInfo start_at_identifier_info = 7;
+    optional uint32 count = 8;
+    bool prove = 9;
+  }
+
+  oneof version { GetContestedResourceVoteStateRequestV0 v0 = 1; }
+}
+
+message GetContestedResourceVoteStateResponse {
+  message GetContestedResourceVoteStateResponseV0 {
+    message FinishedVoteInfo {
+      enum FinishedVoteOutcome {
+        TOWARDS_IDENTITY = 0;
+        LOCKED = 1;
+        NO_PREVIOUS_WINNER = 2;
+      }
+      FinishedVoteOutcome finished_vote_outcome = 1;
+      optional bytes won_by_identity_id =
+          2; // Only used when vote_choice_type is TOWARDS_IDENTITY
+      uint64 finished_at_block_height = 3 [ jstype = JS_STRING ];
+      uint32 finished_at_core_block_height = 4;
+      uint64 finished_at_block_time_ms = 5 [ jstype = JS_STRING ];
+      uint32 finished_at_epoch = 6;
+    }
+
+    message ContestedResourceContenders {
+      repeated Contender contenders = 1;
+      optional uint32 abstain_vote_tally = 2;
+      optional uint32 lock_vote_tally = 3;
+      optional FinishedVoteInfo finished_vote_info = 4;
+    }
+
+    message Contender {
+      bytes identifier = 1;
+      optional uint32 vote_count = 2;
+      optional bytes document = 3;
+    }
+
+    oneof result {
+      ContestedResourceContenders contested_resource_contenders = 1;
+      Proof proof = 2;
+    }
+    ResponseMetadata metadata = 3;
+  }
+
+  oneof version { GetContestedResourceVoteStateResponseV0 v0 = 1; }
+}
+
+message GetTotalCreditsInPlatformRequest {
+  message GetTotalCreditsInPlatformRequestV0 { bool prove = 1; }
+
+  oneof version { GetTotalCreditsInPlatformRequestV0 v0 = 1; }
+}
+
+message GetTotalCreditsInPlatformResponse {
+  message GetTotalCreditsInPlatformResponseV0 {
+    oneof result {
+      uint64 credits = 1 [ jstype = JS_STRING ];
+
+      Proof proof = 2;
+    }
+    ResponseMetadata metadata = 3;
+  }
+
+  oneof version { GetTotalCreditsInPlatformResponseV0 v0 = 1; }
+}
+
+
+message GetStatusRequest {
+  message GetStatusRequestV0 {}
+
+  oneof version { GetStatusRequestV0 v0 = 1; }
+}
+
+message GetStatusResponse {
+  message GetStatusResponseV0 {
+    message Version {
+      message Software {
+        string dapi = 1;
+        // It will be missing if Drive is not responding
+        optional string drive = 2;
+        // It will be missing if Tenderdash is not responding
+        optional string tenderdash = 3;
+      }
+
+      message Protocol {
+        message Tenderdash {
+          uint32 p2p = 1;
+          uint32 block = 2;
+        }
+
+        message Drive {
+          uint32 latest = 3;
+          uint32 current = 4;
+        }
+
+        Tenderdash tenderdash = 1;
+        Drive drive = 2;
+      }
+
+      Software software = 1;
+      Protocol protocol = 2;
+    }
+
+    message Time {
+      uint64 local = 1 [ jstype = JS_STRING ];
+      // It will be missing if Drive is not responding
+      optional uint64 block = 2 [ jstype = JS_STRING ];
+      // It will be missing if Drive is not responding
+      optional uint64 genesis = 3 [ jstype = JS_STRING ];
+      // It will be missing if Drive is not responding
+      optional uint32 epoch = 4;
+    }
+
+    message Node {
+      // Platform node ID
+      bytes id = 1;
+      // Evo masternode pro tx hash. It will be absent if the node is a fullnode
+      optional bytes pro_tx_hash = 2;
+    }
+
+    message Chain {
+      bool catching_up = 1;
+      bytes latest_block_hash = 2;
+      bytes latest_app_hash = 3;
+      uint64 latest_block_height = 4 [ jstype = JS_STRING ];
+      bytes earliest_block_hash = 5;
+      bytes earliest_app_hash = 6;
+      uint64 earliest_block_height = 7 [ jstype = JS_STRING ];
+      uint64 max_peer_block_height = 9 [ jstype = JS_STRING ];
+      // Latest known core height in consensus.
+      // It will be missing if Drive is not responding
+      optional uint32 core_chain_locked_height = 10;
+    }
+
+    message Network {
+      string chain_id = 1;
+      uint32 peers_count = 2;
+      bool listening = 3;
+    }
+
+    message StateSync {
+      uint64 total_synced_time = 1 [ jstype = JS_STRING ];
+      uint64 remaining_time = 2 [ jstype = JS_STRING ];
+      uint32 total_snapshots = 3;
+      uint64 chunk_process_avg_time = 4 [ jstype = JS_STRING ];
+      uint64 snapshot_height = 5 [ jstype = JS_STRING ];
+      uint64 snapshot_chunks_count = 6 [ jstype = JS_STRING ];
+      uint64 backfilled_blocks = 7 [ jstype = JS_STRING ];
+      uint64 backfill_blocks_total = 8 [ jstype = JS_STRING ];
+    }
+
+    Version version = 1;
+    Node node = 2;
+    Chain chain = 3;
+    Network network = 4;
+    StateSync state_sync = 5;
+    Time time = 6;
+  }
+
+  oneof version { GetStatusResponseV0 v0 = 1; }
+}
+
+message GetIdentityTokenBalancesRequest {
+  message GetIdentityTokenBalancesRequestV0 {
+    bytes identity_id = 1;        // ID of the identity
+    repeated bytes token_ids = 2; // List of token IDs
+    bool prove = 3;               // Flag to request a proof as the response
+  }
+  oneof version { GetIdentityTokenBalancesRequestV0 v0 = 1; }
+}
+
+message GetIdentityTokenBalancesResponse {
+  message GetIdentityTokenBalancesResponseV0 {
+    message TokenBalanceEntry {
+      bytes token_id = 1;          // Token ID
+      optional uint64 balance = 2; // Token balance for the contract
+    }
+
+    message TokenBalances {
+      repeated TokenBalanceEntry token_balances = 1; // List of token balances
+    }
+
+    oneof result {
+      TokenBalances token_balances = 1; // Actual token balances
+      Proof proof = 2; // Proof of the token balances, if requested
+    }
+    ResponseMetadata metadata = 3; // Metadata about the blockchain state
+  }
+  oneof version { GetIdentityTokenBalancesResponseV0 v0 = 1; }
+}
+
+message GetIdentitiesTokenBalancesRequest {
+  message GetIdentitiesTokenBalancesRequestV0 {
+    bytes token_id = 1;              // Token ID
+    repeated bytes identity_ids = 2; // List of identity IDs
+    bool prove = 3;                  // Flag to request a proof as the response
+  }
+  oneof version { GetIdentitiesTokenBalancesRequestV0 v0 = 1; }
+}
+
+message GetIdentitiesTokenBalancesResponse {
+  message GetIdentitiesTokenBalancesResponseV0 {
+    message IdentityTokenBalanceEntry {
+      bytes identity_id = 1;       // Identity ID
+      optional uint64 balance = 2; // Token balance for the identity
+    }
+
+    message IdentityTokenBalances {
+      repeated IdentityTokenBalanceEntry identity_token_balances =
+          1; // List of identity token balances
+    }
+
+    oneof result {
+      IdentityTokenBalances identity_token_balances =
+          1;           // Actual identity token balances
+      Proof proof = 2; // Proof of the balances, if requested
+    }
+    ResponseMetadata metadata = 3; // Metadata about the blockchain state
+  }
+  oneof version { GetIdentitiesTokenBalancesResponseV0 v0 = 1; }
+}
+
+
+// Request to retrieve token contract info for a specific token ID.
+message GetTokenContractInfoRequest {
+  message GetTokenContractInfoRequestV0 {
+    // The token ID to retrieve contract info for.
+    // Must be exactly 32 bytes.
+    bytes token_id = 1;
+
+    // Whether to return a cryptographic proof.
+    bool prove = 2;
+  }
+
+  oneof version {
+    GetTokenContractInfoRequestV0 v0 = 1;
+  }
+}
+
+// Response to GetTokenContractInfoRequest.
+message GetTokenContractInfoResponse {
+  message GetTokenContractInfoResponseV0 {
+    // Direct token contract info.
+    message TokenContractInfoData {
+      // The ID of the contract associated with the token.
+      bytes contract_id = 1;
+
+      // The position of the token within the contract.
+      uint32 token_contract_position = 2;
+    }
+
+    oneof result {
+      // Direct token contract data
+      TokenContractInfoData data = 1;
+
+      // Cryptographic proof of token contract info
+      Proof proof = 2;
+    }
+
+    // Metadata about the blockchain state at the time of the query
+    ResponseMetadata metadata = 3;
+  }
+
+  oneof version {
+    GetTokenContractInfoResponseV0 v0 = 1;
+  }
+}
+
+
+// Retrieve direct purchase prices defined for one or more tokens.
+//
+// Some tokens can have a direct purchase price defined using
+// `TokenSetPriceForDirectPurchaseTransition` (see `dpp` crate for details).
+// This request retrieves the direct purchase prices for those tokens and
+// returns [GetTokenDirectPurchasePricesResponse].
+message GetTokenDirectPurchasePricesRequest {
+  message GetTokenDirectPurchasePricesRequestV0 {
+    // List of token IDs to get prices for.
+    //
+    // The list must not be empty.
+    // Token IDs must have 32 bytes and be unique.
+    // Results for non-unique token IDs are undefined.
+    repeated bytes token_ids = 1;
+    // Whether to return proofs for the response, or just direct response.
+    bool prove = 2;
+  }
+  oneof version { GetTokenDirectPurchasePricesRequestV0 v0 = 1; }
+}
+
+// Response to GetTokenDirectPurchasePricesRequest, containing information about
+// direct purchase prices defined for requested token IDs.
+message GetTokenDirectPurchasePricesResponse {
+  message GetTokenDirectPurchasePricesResponseV0 {
+    // Contains the individual price tier for a specific quantity of tokens.
+    message PriceForQuantity {
+      // Minimum quantity of tokens to purchase to get this price.
+      uint64 quantity = 1;
+      // Price for the specified quantity of tokens.
+      uint64 price = 2;
+    }
+
+    // Contains list of price tiers for a specific token.
+    message PricingSchedule {
+      repeated PriceForQuantity price_for_quantity = 1;
+    }
+
+    message TokenDirectPurchasePriceEntry {
+      // 32-byte token identifier
+      bytes token_id = 1;
+
+      // Price of the token; optional
+      oneof price {
+        // Fixed price for the token.
+        uint64 fixed_price = 2;
+        // Tiered pricing for the token, where the price varies based on the
+        // quantity purchased.
+        PricingSchedule variable_price = 3;
+      }
+    }
+    // For each requested token, contains list of token IDs and their
+    // corresponding direct purchase prices.
+    message TokenDirectPurchasePrices {
+      repeated TokenDirectPurchasePriceEntry token_direct_purchase_price = 1;
+    }
+
+    oneof result {
+      // Contains the list of token IDs and their corresponding direct
+      TokenDirectPurchasePrices token_direct_purchase_prices = 1;
+      // Requested information in a form of cryptographic proof.
+      // In Rust, use `FromProof` trait to convert it to the actual data.
+      Proof proof = 2;
+    }
+    // Metadata about the blockchain state.
+    ResponseMetadata metadata = 3;
+  }
+  oneof version { GetTokenDirectPurchasePricesResponseV0 v0 = 1; }
+}
+
+message GetTokenTotalSupplyRequest {
+  message GetTokenTotalSupplyRequestV0 {
+    bytes token_id = 1;
+    bool prove = 2;
+  }
+  oneof version {GetTokenTotalSupplyRequestV0 v0 = 1;}
+}
+
+message GetTokenTotalSupplyResponse {
+  message GetTokenTotalSupplyResponseV0 {
+    message TokenTotalSupplyEntry {
+      bytes token_id = 1;
+      uint64 total_aggregated_amount_in_user_accounts = 2;
+      uint64 total_system_amount = 3;
+    }
+
+    oneof result {
+      TokenTotalSupplyEntry token_total_supply = 1;
+      Proof proof = 2;
+    }
+    ResponseMetadata metadata = 3;
+  }
+  oneof version { GetTokenTotalSupplyResponseV0 v0 = 1; }
+}
+
+// For Drive Verification functions
+
+enum SignedMsgType {
+    UNKNOWN = 0;
+    PREVOTE = 1;
+    PRECOMMIT = 2;
+    PROPOSAL = 32;
+}
+
+message StateId {
+    fixed64 app_version = 1;
+    fixed64 height = 2;
+    bytes app_hash = 3;
+    fixed32 core_chain_locked_height = 4;
+    fixed64 time = 5;
+}
+
+message CanonicalVote {
+    SignedMsgType type = 1;
+    sfixed64 height = 2;
+    sfixed64 round = 3;
+    bytes block_id = 4;
+    bytes state_id = 5;
+    string chain_id = 99;
+}
