@@ -1,15 +1,28 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
-import {IdentifierWASM} from "pshenmic-dpp/react-native";
+import {StatusBar} from 'expo-status-bar';
+import {StyleSheet, View, Text} from 'react-native';
+import {DashPlatformSDK} from "dash-platform-sdk";
+import {useEffect, useState} from "react";
+
 
 export default function App() {
-  const id = new IdentifierWASM('GWRSAVFMjXx8HpQFaNJMqBV7MBgMK4br5UESsB4S31Ec')
+  const [balance, setBalance] = useState<bigint>(BigInt(-1));
+
+  const id = 'QMfCRPcjXoTnZa9sA9JR2KWgGxZXMRJ4akgS3Uia1Qv'
+  const sdk = new DashPlatformSDK({ network: 'testnet' });
+
+  useEffect(() => {
+    // works
+    sdk.identities.getIdentityBalance(id).then(setBalance)
+    sdk.identities.getIdentityBalance(id).then(setBalance)
+
+    // VV |crash here| VV
+    sdk.identities.getIdentityBalance(id).then(setBalance)
+  }, []);
 
   return (
     <View style={styles.container}>
-      <Text>id base58: {id.base58()}</Text>
-      <Text>id hex: {id.hex()}</Text>
-      <StatusBar style="auto" />
+      <Text>balance: {balance}</Text>
+      <StatusBar style="auto"/>
     </View>
   );
 }
